@@ -1,0 +1,23 @@
+name: Studio Vercel trigger
+
+on:
+  push:
+    branches: ["**"]
+
+permissions: {}
+
+jobs:
+  dispatch:
+    if: github.repository_id == '1007943759' && !github.event.deleted
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Dispatch the exact branch commit to the Studio delivery repository
+        env:
+          GH_TOKEN: ${{ secrets.STUDIO_VERCEL_DISPATCH_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$GH_TOKEN"
+          gh workflow run deliver.yml --repo avad-technologies/studio-vercel-delivery --ref main \
+            --raw-field project=iawis-landing --raw-field "source_ref=$GITHUB_REF_NAME" \
+            --raw-field "source_sha=$GITHUB_SHA" --raw-field qualification=false
